@@ -8,8 +8,8 @@ name: OCI A1 Sniper
 on:
   schedule:
     # Every 15 min. GitHub cron is best-effort and can start a few minutes late.
-#    - cron: "*/15 * * * *"
-    - cron: "7,22,37,52 * * * *"
+    - cron: "*/30 * * * *"
+#    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,8 @@ permissions:
 
 concurrency:
   group: oci-sniper
-#  cancel-in-progress: false
-  queue: max
+  cancel-in-progress: false
+#  queue: max
 
 jobs:
   snipe:
