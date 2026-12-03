@@ -12,6 +12,13 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run OCI Sniper
+        run: python3 oracle_sniper.py
+
 permissions:
   contents: read
   actions: write # lets the job disable this workflow after success
