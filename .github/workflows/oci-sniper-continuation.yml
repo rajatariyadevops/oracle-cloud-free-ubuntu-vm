@@ -41,6 +41,12 @@ jobs:
             echo "OCI Sniper is disabled. Stopping continuation."
           fi
 
+      - name: Wait 15 minutes before next attempt
+        if: steps.check.outputs.should_dispatch == 'true'
+        run: |
+          echo "Waiting 15 minutes before next OCI attempt..."
+          sleep 900
+
       - name: Dispatch next OCI Sniper run
         if: steps.check.outputs.should_dispatch == 'true'
         env:
