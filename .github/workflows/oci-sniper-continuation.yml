@@ -1,0 +1,57 @@
+
+name: OCI Sniper Continuation
+
+on:
+  workflow_run:
+    workflows:
+      - OCI A1 Sniper
+    types:
+      - completed
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-next:
+    name: Start next OCI Sniper run
+    if: >-
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion != 'cancelled'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check original workflow status
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          STATE=$(gh api \
+            "repos/${REPO}/actions/workflows/oci-sniper.yml" \
+            --jq '.state')
+
+          echo "OCI Sniper workflow state: $STATE"
+
+          if [ "$STATE" = "active" ]; then
+            echo "should_dispatch=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_dispatch=false" >> "$GITHUB_OUTPUT"
+            echo "OCI Sniper is disabled. Stopping continuation."
+          fi
+
+      - name: Dispatch next OCI Sniper run
+        if: steps.check.outputs.should_dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "Previous OCI Sniper run completed."
+          echo "Starting the next OCI Sniper run."
+
+          gh workflow run oci-sniper.yml \
+            --repo "$REPO" \
+            --ref main
+
+          echo "Next OCI Sniper run dispatched successfully."
