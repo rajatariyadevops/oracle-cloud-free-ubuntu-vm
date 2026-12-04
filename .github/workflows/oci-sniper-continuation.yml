@@ -25,7 +25,7 @@ jobs:
       - name: Check original workflow status
         id: check
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.OCI_CONTINUATION_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           STATE=$(gh api \
@@ -44,7 +44,7 @@ jobs:
       - name: Dispatch next OCI Sniper run
         if: steps.check.outputs.should_dispatch == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.OCI_CONTINUATION_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           echo "Previous OCI Sniper run completed."
